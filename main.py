@@ -2,54 +2,32 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 
 app = FastAPI()
-todos = []
 
-class Todo(BaseModel):
-    id:int
-    title:str
-    complete:bool
+users = []
 
+class User (BaseModel):
 
-#Create Operation
-@app.post("/todos")
-def create_todo(todo:Todo):
-    todos.append(todo)
-    return {"msg": "TODO ADDED", "data":todo}
+    name: str
+    age: int
 
+@app.post("/users")
+def create_user(user:User):
+    users.append(user)
+    return{
+        "msg":"User Created",
+        "data": user
+    }
 
-#Read Operation
-@app.get("/todos")
-def get_todos():
-    return todos
+@app.put("/users/{user_id}")
+def updated_user(user_id:int,user:User,notify:bool = False):
+    if user_id < len(users):
+        users[user_id] = user
 
-
-#Single Todo
-@app.get("/todos/{todo_id}")
-def get_todo(todo_id:int):
-    for todo in todos:
-        if todo.id == todo_id:
-            return todo
-    return{"error":"Todo not found"}
-
-
-#Update Operation
-@app.put("/todos/{todo_id}")
-def update_todo(todo_id:int, update_todo:Todo):
-    for index,todo in enumerate(todos):
-        if todo.id ==todo_id:
-            todos[index] = update_todo
-            return{
-                "message":"Data Updated",
-                "data":update_todo
-            }
-    return{"error":"Todo not Found"}
-
-
-#Delete Operation
-@app.delete("/todos/{todo_id}")
-def delete_todo(todo_id:int):
-    for index,todo in enumerate(todos):
-        if todo.id == todo_id:
-            todos.pop(index)
-            return {"message":"Data Delete"}
-    return{"error":"Todo not found"}
+        return{
+            "message":"user updated",
+            "notify":notify,
+            "data":user
+        }
+    return {
+        "error": "User not found"
+    }
