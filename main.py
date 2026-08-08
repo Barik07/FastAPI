@@ -1,28 +1,43 @@
-from fastapi import FastAPI,HTTPException,Request
-from fastapi.responses import JSONResponse
+from fastapi import FastAPI,Depends,Header,HTTPException
 
 app = FastAPI()
-class UserNotFoundException(Exception):
-    def __init__(self, name: str):
-        self.name = name
+
+def verify_token(token: str = Header(None)):
+    if token != "mysecrettoken":
+        raise HTTPException(status_code=400, detail="Token header invalid")
+    return {
+        "user":"Authorized User"
+    }
 
 
-@app.exception_handler(UserNotFoundException)
-def user_not_found_exception_handler(request, exc: UserNotFoundException):
-    return JSONResponse(
-        status_code=404,
-        content={"message": f"User '{exc.name}' not found."},
-    )
+@app.get("/secure-data")
+def secure_data(data=Depends(verify_token)):
+    return {
+        "message": "This is secure data",
+        "data": data
+    }
+
+# def common_logic():
+#     return {"message": "Common logic executed"}
 
 
-@app.get("/user/{name}")
-def get_user(name: str):
-    if name != "Biswajit":
-        raise UserNotFoundException(name)
-    return {"name": name, "age": 25}
+# @app.get("/home")
+# def home(data= Depends(common_logic)):
+#     return data
 
-# @app.get("/user/{user_id}")
-# def get_user(user_id:int):
-#     if user_id !=1:
-#         raise HTTPException(status_code=404, detail="User not found")
-#     return {"user_id": user_id, "name": "Biswajit"}
+
+
+#Reusable logic using Depends
+
+# def get_common_logic():
+#     return {"user": "Biswajit"}
+
+
+# @app.get("/profile")
+# def profile(data=Depends(get_common_logic)):
+#     return data
+
+
+# @app.get("/dashboard")
+# def dashboard(data=Depends(get_common_logic)):
+#     return data
